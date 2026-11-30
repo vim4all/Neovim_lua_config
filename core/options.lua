@@ -19,6 +19,20 @@ vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_node_provider = 0
 
+-- y / p use the system clipboard, like Ctrl+C / Ctrl+V everywhere else.
+-- On Linux the dotfiles' `clip` copies to every X display (desk :0 and VNC :1)
+-- and pastes from the screen you are at; nvim's own xclip provider would use
+-- the pane's DISPLAY, which inside tmux is whichever screen attached last.
+vim.opt.clipboard = "unnamedplus"
+if vim.fn.executable("clip") == 1 and vim.fn.has("unix") == 1 and vim.fn.has("mac") == 0 then
+    vim.g.clipboard = {
+        name = "clip",
+        copy = { ["+"] = { "clip" }, ["*"] = { "clip" } },
+        paste = { ["+"] = { "clip", "-o" }, ["*"] = { "clip", "-o", "-p" } },
+        cache_enabled = 0,
+    }
+end
+
 vim.opt.colorcolumn = "80"
 vim.opt.wrap = false
 vim.opt.cursorline = true
